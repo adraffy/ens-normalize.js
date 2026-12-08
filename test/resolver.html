@@ -1397,7 +1397,7 @@ import {
 	versions, compare_arrays, is_combining_mark, should_escape,
 	dom_from_tokens, use_default_style,
 } from '../dist/all.min.js';
-import {puny_encoded, is_surrogate} from '../../punycode.js/dist/index.min.js';
+import {encodeLabel, isSurrogate} from '../../punycode.js/dist/index.js';
 import {CID, uvarint, convert, Bech32, Base32, Base58BTC, Base64URL} from '../../cid.js/dist/index.min.js';
 import eth_ens_namehash from './eth-ens-namehash@2.0.15.min.js';
 use_default_style();
@@ -2935,7 +2935,7 @@ function create_dns_row(name, {replaced, contenthash} = {}) {
 		let encoded = name.split('.').map(label => {
 			let cps = explode_cp(label);
 			try {
-				let encoded = puny_encoded(cps);//.toLowerCase();
+				let encoded = encodeLabel(cps, true);//.toLowerCase();
 				if (!VALID_REGEX.test(encoded)) {
 					let first = [...encoded].find(ch => !VALID_REGEX.test(ch));
 					throw new Error(`unsupported ASCII: "${safe_str_from_cps(explode_cp(first))}"`);
@@ -3082,7 +3082,7 @@ function encode_uri_component_ens_escaped(s) {
 	}).join('.');
 }
 function encode_uri_component_surrogate_escaped(s) {
-	return encodeURIComponent(apply_escapes_where(s, is_surrogate));
+	return encodeURIComponent(apply_escapes_where(s, isSurrogate));
 }
 function create_link(url, {button, buttonClass, ...args} = {}) {
 	let a = create('a', {
@@ -4406,7 +4406,7 @@ async function resolve1(input, skip_norm) {
 		add_spinner(ens1_row);
 		ens1_row.classList.add('dns');
 		output_div.append(ens1_row);
-		let host = name_norm.split('.').map(puny_encoded).join('.');
+		let host = name_norm.split('.').map(x => encodeLabel(x, true)).join('.');
 		let target, context, inspect;
 		try {
 			let url = new URL('https://1.1.1.1/dns-query');
