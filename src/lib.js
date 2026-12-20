@@ -250,7 +250,7 @@ export function safe_str_from_cps(cps, max = Infinity, quoter = quote_cp) {
 	if (is_combining_mark(cps[0])) buf.push('◌');
 	if (cps.length > max) {
 		max >>= 1;
-		cps = [...cps.slice(0, max), 0x2026, ...cps.slice(-max)];
+		cps = max > 0 ? [...cps.slice(0, max), 0x2026, ...cps.slice(-max)] : [0x2026];
 	}
 	let prev = 0;
 	let n = cps.length;
